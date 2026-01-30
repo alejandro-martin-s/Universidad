@@ -1,0 +1,203 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                     EJERCICIOS DE CONCURRENCIA EN JAVA                        ║
+║                      Programación Concurrente - 2025                          ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+  PARTE A: SINCRONIZACIÓN CON JOIN
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 1: Método parallel()                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  OBJETIVO:
+    Añadir a la clase Hebras el método:
+    
+      public static void parallel(Runnable a, Runnable b)
+    
+  ESPECIFICACIÓN:
+    - Crea dos hebras con los comportamientos dados por los parámetros a y b
+    - El método debe esperar a que las dos hebras terminen para acabar
+    - Utilizar join() para la sincronización
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 2: Verificación paralela de array booleano                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  OBJETIVO:
+    Programa que compruebe con dos hebras si todas las componentes de un array
+    de booleanos son true.
+    
+  REQUISITOS:
+    - Array de tamaño aleatorio (entre 0 y 19 componentes)
+    - Valores booleanos aleatorios
+    - Implementar método:
+        public static boolean todosTrue(boolean[] b, int i, int j)
+      que devuelve true si todas las componentes de b[i,j-1] son true
+    - Hacer implementación ITERATIVA y RECURSIVA
+    - Usar parallel() para crear dos hebras que verifiquen cada mitad del array
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  PARTE B: SINCRONIZACIÓN CON SYNCHRONIZED, WAIT Y NOTIFY/NOTIFYALL
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 3: Problema de los Filósofos Comensales                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  ESCENARIO:
+    - N filósofos sentados alrededor de una mesa circular
+    - N tenedores (uno entre cada par de filósofos)
+    - Cada filósofo necesita DOS tenedores para comer
+    
+  TAREAS:
+    1. Implementar clase Tenedor con exclusión mutua
+    2. EXTENDER para evitar INTERBLOQUEO (deadlock)
+       → Problema: todos cogen su tenedor izquierdo simultáneamente
+    
+  CONDICIONES DE SINCRONIZACIÓN:
+    - CS1: Un tenedor solo puede ser usado por un filósofo a la vez
+    - CS2: Evitar que todos los filósofos queden bloqueados indefinidamente
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 4: Problema de los Fumadores                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  ESCENARIO:
+    - 3 fumadores (cada uno tiene cantidad infinita de UN ingrediente):
+      • Fumador 1: tiene TABACO infinito
+      • Fumador 2: tiene PAPEL infinito
+      • Fumador 3: tiene CERILLAS infinitas
+    - 1 agente que pone DOS ingredientes aleatorios en la mesa
+    
+  PROTOCOLO:
+    1. Agente pone dos ingredientes en la mesa
+    2. Fumador con el ingrediente faltante hace su cigarro
+    3. Fumador fuma
+    4. Se repite el ciclo
+    
+  CONDICIONES DE SINCRONIZACIÓN:
+    - CS-Agente: No puede poner nuevos ingredientes hasta que:
+      • La mesa esté vacía
+      • El fumador haya terminado de fumar
+    - CS-Fumador: No puede fumar hasta que el agente ponga los ingredientes
+                  que le faltan
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 5: Fiesta de Cumpleaños (Pastelero Perezoso)                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  ESCENARIO:
+    - N niños en una fiesta
+    - 1 pastelero
+    - Bandeja con tarta de R raciones
+    
+  PROTOCOLO:
+    - Niño: coge una ración de la bandeja
+    - Si la bandeja queda vacía → avisa al pastelero
+    - Pastelero perezoso: duerme hasta ser avisado
+    
+  CONDICIONES DE SINCRONIZACIÓN:
+    - CS1: Niño debe esperar si la bandeja está vacía
+    - CS2: Pastelero solo pone tarta nueva cuando lo avisan
+    - Pastelero debe dormir cuando no hay trabajo
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 6: Problema de la Barca (Estudiantes Android vs iPhone)           │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  ESCENARIO:
+    - 2 tipos de estudiantes: usuarios de Android e iPhone
+    - Barca con capacidad de 4 asientos
+    - RESTRICCIÓN: No puede haber 1 Android con 3 iPhone, ni viceversa
+    
+  PROTOCOLO:
+    - El último estudiante en subir maneja la barca
+    - Los 4 estudiantes viajan juntos
+    - Baja todos después del viaje
+    
+  CONDICIONES DE SINCRONIZACIÓN:
+    - CS1: Estudiante no sube hasta que:
+      • Haya asiento libre
+      • La configuración sea segura (evitar 1 vs 3)
+    - CS2: Estudiante no baja hasta el fin del viaje
+    - CS3: La barca no parte hasta tener 4 pasajeros
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 7: Tribu Ngoro-Ngoro (Productor/Consumidor)                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  ESCENARIO:
+    - 1 cocinero
+    - M caníbales
+    - Olla con capacidad para N raciones
+    
+  PROTOCOLO:
+    1. Cocinero llena la olla con N raciones
+    2. N caníbales comen (una ración cada uno)
+    3. Cuando la olla se vacía → avisan al cocinero
+    4. Se repite el ciclo
+    
+  CONDICIONES DE SINCRONIZACIÓN:
+    - CS-Cocinero: Solo pone raciones cuando lo avisan
+    - CS-Caníbal: No puede comer si la olla está vacía
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 8: Montaña Rusa                                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  ESCENARIO:
+    - n pasajeros
+    - 1 coche con capacidad C (donde C < n)
+    - Viaje dura T segundos
+    - Pasajeros pasean tiempo aleatorio entre viajes
+    
+  PROTOCOLO:
+    - Pasajeros llegan y esperan para subir
+    - Coche solo viaja cuando está LLENO
+    - Después del viaje, todos bajan
+    - Los pasajeros vuelven a pasear y regresan
+    
+  CONDICIONES DE SINCRONIZACIÓN:
+    - CS-P1: Pasajero no sube si el coche está lleno o viajando
+    - CS-P2: Pasajero no baja hasta el fin del viaje
+    - CS-C1: Coche no viaja hasta que todos los asientos estén ocupados
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EJERCICIO 9: Nido de Pájaros (Productor/Consumidor Limitado)                │
+└─────────────────────────────────────────────────────────────────────────────┘
+  
+  ESCENARIO:
+    - n pájaros bebés
+    - 2 pájaros padres (papá y mamá)
+    - Plato común con capacidad para P bichitos
+    
+  PROTOCOLO - PADRES:
+    1. Cazan un bichito
+    2. Esperan hasta que haya hueco en el plato
+    3. Depositan el bichito
+    
+  PROTOCOLO - BEBÉS:
+    1. Pían pidiendo comida
+    2. Esperan hasta que haya bichito disponible
+    3. Comen el bichito
+    
+  CONDICIONES DE SINCRONIZACIÓN:
+    - CS-Padres: No pueden dejar bichito si el plato está lleno
+    - CS-Bebés: No pueden comer si el plato está vacío
+    - Buffer limitado de tamaño P
+
+═══════════════════════════════════════════════════════════════════════════════
+  NOTAS IMPORTANTES
+═══════════════════════════════════════════════════════════════════════════════
+
+  • Usar synchronized para exclusión mutua
+  • Usar wait() para espera condicional
+  • Usar notify() o notifyAll() para despertar hebras
+  • Evitar condiciones de carrera (race conditions)
+  • Prevenir interbloqueos (deadlocks)
+  • Prevenir inanición (starvation)
+
+═══════════════════════════════════════════════════════════════════════════════

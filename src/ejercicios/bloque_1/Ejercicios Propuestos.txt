@@ -1,0 +1,279 @@
+EJERCICIOS DE PROGRAMACIÓN EN JAVA
+===================================
+
+Este documento contiene ejercicios organizados por orden de temario, desde algoritmos recursivos
+básicos hasta programación orientada a objetos con herencia y polimorfismo.
+
+===============================================================================
+PARTE I: ALGORITMOS RECURSIVOS
+===============================================================================
+
+EJERCICIO 1: SECUENCIA DE FIBONACCI
+-----------------------------------
+Implementa una función recursiva que calcule el n-ésimo número de Fibonacci.
+
+La secuencia de Fibonacci se define como:
+- fib(0) = 0
+- fib(1) = 1  
+- fib(n) = fib(n-1) + fib(n-2), si n ≥ 2
+
+Secuencia: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, ...
+
+Función a implementar:
+```java
+public static int fibonacci(int n) {
+    // Implementación recursiva tradicional
+}
+```
+
+DESAFÍO ADICIONAL:
+Intenta hacer una versión recursiva de cola (tail recursive), es decir, una implementación 
+en la que la llamada recursiva sea la última instrucción que se ejecuta en la función.
+
+EJERCICIO 2: TORRES DE HANOI
+----------------------------
+Supón que tienes tres varillas A, B, C, y n discos de diferente diámetro dispuestos 
+de forma ordenada en la varilla A.
+
+Implementa una función recursiva que dé las instrucciones para pasar todos los discos 
+de la varilla A a la varilla B (usando C como auxiliar) satisfaciendo las siguientes 
+restricciones:
+
+RESTRICCIONES:
+- En cada movimiento sólo se puede cambiar de varilla uno de los discos (el que está más arriba).
+- En ningún momento puede haber un disco sobre otro de menor diámetro en ninguna de las varillas.
+
+EJEMPLO DE SALIDA:
+Si en la varilla A hubiera dos discos: D(1) sobre D(2) (D(1) pequeño, D(2) grande), 
+el algoritmo debería generar:
+
+"Mueve un disco de la varilla A a la varilla C"
+"Mueve un disco de la varilla A a la varilla B"
+"Mueve un disco de la varilla C a la varilla B"
+
+Función a implementar:
+```java
+public static void hanoi(int n, char origen, char destino, char auxiliar) {
+    // Implementación recursiva
+}
+```
+
+Nota: En este caso, la función equivalente recursiva de cola es mucho más complicada.
+
+===============================================================================
+PARTE II: CLASES Y ESTRUCTURAS DE DATOS BÁSICAS
+===============================================================================
+
+Los esqueletos de las clases que se piden están en la carpeta con los fuentes de la 
+clase del día 11/09.
+
+EJERCICIO 3: CLASE RACIONAL
+---------------------------
+Implementa la clase Racional que represente números racionales "simplificados" 
+con las operaciones aritméticas suma, resta, multiplicación y división.
+
+Requisitos:
+- Los números racionales deben almacenarse siempre en su forma simplificada (ej: 6/8 = 3/4).
+- El denominador nunca debe ser 0.
+- Implementar las operaciones básicas que modifiquen el objeto actual.
+- Incluir métodos para mostrar el racional por pantalla.
+
+EJERCICIO 4: CLASE CAJA
+-----------------------
+Implementa la clase Caja que representa cajas con las tres dimensiones (alto, ancho, largo) 
+y un método para calcular su volumen.
+
+Requisitos:
+- Constructor que reciba las tres dimensiones.
+- Método calcularVolumen() que retorne el volumen de la caja.
+- Validar que las dimensiones sean positivas.
+- Implementar métodos getter y setter apropiados.
+
+EJERCICIO 5: CLASE PILA DE CARACTERES
+-------------------------------------
+Implementa la clase Pila de caracteres que represente pilas acotadas de caracteres 
+implementadas con un array de caracteres.
+
+Una pila es una estructura de datos en la que los elementos se insertan y extraen 
+siempre por el mismo sitio, que se llama cima de la pila (LIFO - Last In, First Out).
+
+Requisitos de la clase Pila:
+- Constructor que especifique la capacidad máxima.
+- Métodos: push(char), pop(), peek(), vacia(), llena().
+- Manejo apropiado de casos de overflow y underflow.
+
+APLICACIÓN - FUNCIÓN BALANCEADA:
+Utiliza una pila para implementar la función:
+
+```java
+public static boolean balanceada(String str)
+```
+
+que compruebe si la cadena str representa una expresión con paréntesis '(' , ')' y 
+corchetes '[' , ']' que está bien balanceada, es decir, en la que los símbolos 
+'(' y '[' encajan correctamente con ')' y ']'.
+
+EJEMPLOS:
+- BALANCEADAS: "[a+b*(c+a)]", "(a)", "[[]]"
+- NO BALANCEADAS: "[a+b*(c+a])", "(a)(", "[[]"
+
+Nota: No analizar las letras de la cadena que no son paréntesis ni corchetes.
+
+===============================================================================
+PARTE III: PROYECTOS CON HERENCIA Y POLIMORFISMO
+===============================================================================
+
+PROYECTO 1: SISTEMA DE CORREO ELECTRÓNICO (prCorreo)
+====================================================
+
+En este ejercicio se pretende modelar algunas componentes de un sistema de gestión 
+de correo electrónico, definiendo clases para representar contactos y mensajes.
+
+(En la carpeta prCorreo se encuentra una versión extendida de este enunciado)
+
+Para construir la aplicación se deben implementar las siguientes clases:
+
+CLASE 1: CONTACTO
+-----------------
+Representa contactos con nombre completo y dirección de correo electrónico.
+
+ATRIBUTOS:
+- String nombre: nombre completo del contacto
+- String email: dirección de correo electrónico
+
+REQUISITOS:
+- Toda dirección de correo electrónico debe contener el carácter '@'.
+- Constructor con dos argumentos de tipo String (nombre completo y dirección email).
+- Métodos para obtener y cambiar la dirección de correo electrónico.
+- Una redefinición adecuada del método toString().
+
+CLASE 2: MENSAJE
+----------------
+Representa mensajes de correo electrónico.
+
+ATRIBUTOS:
+- Contacto emisor: quien envía el mensaje
+- Contacto receptor: quien recibe el mensaje  
+- String fecha: fecha de recepción del mensaje
+- String asunto: asunto del mensaje
+- String cuerpo: cuerpo del mensaje
+
+REQUISITOS:
+- Constructor con cinco argumentos (emisor, receptor, fecha, asunto, cuerpo).
+- Métodos para obtener la información de todos los atributos: emisor, destinatario, 
+  fecha de recepción, asunto y cuerpo.
+- Un método Contacto replyTo() que devuelve el emisor como el contacto al que se 
+  enviarán las posibles respuestas al mensaje.
+- Una redefinición adecuada del método toString(). Para facilitar la legibilidad 
+  se puede considerar, por ejemplo, solo la primera línea del cuerpo del mensaje.
+
+CRITERIO DE IGUALDAD:
+Dos mensajes se consideran iguales si tienen el mismo emisor y la misma fecha.
+
+CLASE 3: MENSAJE CON REPLY-TO
+-----------------------------
+Clase MensajeConReplyTo con las mismas características de la clase Mensaje, pero con 
+la posibilidad de construir mensajes con un contacto de respuesta distinto al emisor.
+
+REQUISITOS:
+- Por cada constructor de la clase Mensaje, esta nueva clase debe proporcionar un 
+  constructor con un argumento adicional que permita especificar el contacto de respuesta.
+- Se deben mantener constructores equivalentes a los de la clase Mensaje, considerando 
+  que el contacto de respuesta es el propio emisor.
+- Los objetos de la nueva clase deben responder al mensaje replyTo() con el contacto 
+  de respuesta adecuado.
+
+PROYECTO 2: SISTEMA BANCARIO (prCuentas)
+========================================
+
+CLASE 1: CUENTA BANCARIA
+------------------------
+Las cuentas bancarias están caracterizadas por un número de cuenta (20 dígitos), 
+un saldo (tipo double) y uno o varios titulares.
+
+ATRIBUTOS:
+- String numeroCuenta: número de cuenta (20 dígitos)
+- double saldo: saldo actual de la cuenta
+- String[] titulares: cada titular representado por una cadena de caracteres
+
+REQUISITOS:
+a) Constructor con dos argumentos: número de cuenta y saldo inicial.
+
+b) Redefinir el método equals() para que dos cuentas sean iguales cuando sus números 
+   de cuenta (los 20 dígitos) coinciden. Redefinir también el método toString() para 
+   que la información asociada a una cuenta venga dada por el número de cuenta y el 
+   saldo entre paréntesis, incluyendo la moneda (euros).
+   
+   Ejemplo: 00087839550123456789(3000 euros)
+
+c) Métodos para:
+   - consultar el saldo (saldo)
+   - realizar ingresos en la cuenta (ingreso)
+   - extraer dinero (reintegro)
+   
+   Cuando la cantidad a extraer sea mayor que el saldo disponible, debe indicarse 
+   que no es posible realizar la extracción.
+
+d) Métodos para:
+   - añadir un titular (añadirTitular) a la cuenta
+   - consultar si un individuo (String) es titular de la cuenta o no (esTitular)
+
+CLASE 2: CUENTA BANCARIA PREFERENTE
+-----------------------------------
+Clase CuentaBancariaPreferente que represente cuentas bancarias que puedan tener 
+saldo negativo, siempre y cuando no superen un descubierto determinado.
+
+REQUISITOS:
+- El método para realizar reintegros debe indicar que no es posible hacerlo cuando 
+  la cantidad a extraer sea mayor que el saldo y el descubierto permitido.
+- Se proporcionará al menos un constructor con dos argumentos (número de cuenta y 
+  saldo inicial), que fijará el descubierto a un valor por defecto (por ejemplo, 500).
+- Se definirá un método para cambiar el descubierto máximo permitido en la cuenta.
+
+CLASE 3: TARJETA DE CRÉDITO
+---------------------------
+Clase TarjetaCredito que encapsule información sobre:
+
+ATRIBUTOS:
+- String numeroTarjeta: número de tarjeta (cadena de caracteres)
+- String titular: titular (solo uno, representado por cadena de caracteres)  
+- CuentaBancaria cuentaAsociada: referencia a la cuenta bancaria asociada a la tarjeta
+- int[] codigoPIN: código PIN (array de enteros con longitud de 4 dígitos)
+
+REQUISITOS:
+a) Constructor con tres argumentos: número de tarjeta, titular y referencia a la 
+   cuenta bancaria asociada. El código PIN se calculará de forma aleatoria.
+
+b) Métodos para obtener y cambiar el código (proporcionando uno nuevo como argumento), 
+   y redefinición adecuada del método equals(), de forma que dos tarjetas se consideran 
+   iguales cuando poseen el mismo número.
+
+c) Método para obtener un acceso (referencia) a la cuenta bancaria asociada si se 
+   proporciona el código PIN correcto:
+
+```java
+public CuentaBancaria obtenerCuenta(int[] pin)
+```
+
+En caso de que el PIN sea incorrecto debe devolverse la referencia null.
+
+===============================================================================
+NOTAS GENERALES DE IMPLEMENTACIÓN
+===============================================================================
+
+PRINCIPIOS A APLICAR:
+- Encapsulación: atributos privados con métodos de acceso apropiados
+- Herencia: uso correcto de extends y super()
+- Polimorfismo: redefinición de métodos apropiada
+- Validación: verificación de parámetros y manejo de errores
+
+VALIDACIÓN Y PRUEBAS:
+- Crear métodos main() con casos de prueba representativos
+- Validar todos los parámetros de entrada
+- Manejar casos límite y situaciones excepcionales
+- Implementar equals(), hashCode() y toString() de forma consistente
+
+===============================================================================
+Este documento proporciona una guía completa y ordenada para todos los ejercicios,
+desde algoritmos recursivos básicos hasta sistemas complejos con herencia.
+===============================================================================

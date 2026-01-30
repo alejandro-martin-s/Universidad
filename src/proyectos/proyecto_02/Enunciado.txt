@@ -1,0 +1,206 @@
+================================================================================
+     PROYECTO 2: IMPLEMENTACIÓN DEL PROTOCOLO TIP (TREE IDENTIFY PROTOCOL)
+================================================================================
+Asignatura: Diseño de Sistemas Distribuidos y Concurrentes
+
+--------------------------------------------------------------------------------
+1. CONTEXTO Y OBJETIVO
+--------------------------------------------------------------------------------
+El objetivo es desarrollar una implementación en Java del Protocolo de 
+Identificación del Árbol (TIP), utilizado en la capa física del estándar 
+IEEE 1394 (FireWire).
+
+* ESCENARIO: 
+  Red de dispositivos "hot-pluggable" (se añaden/desconectan en cualquier 
+  momento).
+
+* TOPOLOGÍA: 
+  Grafo conectado, acíclico, con canales bidireccionales asíncronos.
+
+* META FINAL: 
+  Transformar la topología en un árbol de expansión (spanning tree) dirigido 
+  hacia un único nodo raíz (líder), donde todas las conexiones fluyen hacia él.
+
+--------------------------------------------------------------------------------
+2. LÓGICA DEL PROTOCOLO
+--------------------------------------------------------------------------------
+El protocolo establece relaciones padre-hijo mediante negociaciones:
+
+* PETICIONES (req): 
+  Un nodo envía 'req' a un vecino para pedirle que sea su padre.
+
+* CONDICIÓN DE ENVÍO: 
+  Un nodo envía 'req' al único vecino del cual aún no ha recibido una 
+  petición 'req' (es decir, ya es padre del resto de sus vecinos).
+
+* LÍDER: 
+  Cuando un nodo recibe peticiones 'req' de TODOS sus vecinos, se convierte 
+  en el líder del sistema.
+
+--------------------------------------------------------------------------------
+3. GESTIÓN DE LA CONTENCIÓN (ROOT CONTENTION)
+--------------------------------------------------------------------------------
+Si dos nodos se envían 'req' simultáneamente, ocurre un bloqueo denominado 
+"contención raíz". Se resuelve de forma probabilística:
+
+    1. Ambos nodos tiran una moneda y envían el resultado (Cara o Cruz) al otro.
+    
+    2. RESULTADOS DISTINTOS: 
+       - El nodo que saca CRUZ se convierte en padre (líder)
+       - El que saca CARA se convierte en hijo
+       - Finaliza la negociación.
+    
+    3. RESULTADOS IGUALES: 
+       Se repite la tirada de monedas hasta que difieran.
+
+--------------------------------------------------------------------------------
+4. MÁQUINA DE ESTADOS DEL NODO
+--------------------------------------------------------------------------------
+Cada nodo transita por 6 estados definidos:
+
+    Estado 0 (esperoReq):   Recibiendo mensajes 'req' de sus vecinos.
+    
+    Estado 1 (envioAck):    Enviando confirmaciones 'ack' 
+                            (transita aquí cuando falta solo un vecino 
+                            por enviar 'req').
+    
+    Estado 2 (envioReq):    Busca padre, enviando 'req' al único vecino 
+                            del que no es padre.
+                            
+                            NOTA: Los nodos hoja/extremos (con un solo vecino)
+                            inician directamente en este estado, ya que 
+                            trivialmente "ya han recibido req de todos sus 
+                            vecinos menos uno" (ese "todos" es conjunto vacío).
+    
+    Estado 3 (esperoAck):   Espera la confirmación 'ack' de ese vecino único.
+    
+    Estado 4 (contencion):  Contención (ambos enviaron 'req' simultáneamente). 
+                            Dialogan intercambiando resultados de monedas 
+                            hasta resolverlo.
+    
+    Estado 5 (finalizacion): Terminado (ya es líder o ya tiene un padre 
+                             asignado).
+
+--------------------------------------------------------------------------------
+5. IMPLEMENTACIÓN EN JAVA
+--------------------------------------------------------------------------------
+
+═══════════════════════════════════════════════════════════════════════════════
+PARTE A: MODELO (Sin GUI)
+═══════════════════════════════════════════════════════════════════════════════
+
+* CLASES AUXILIARES:
+
+    - Enum 'TipoMensaje': 
+      Valores: req, ack, cara, cruz
+      
+    - Record 'Mensaje': 
+      Contiene: dato (tipo TipoMensaje), emisor (int)
+      
+    - Enum 'Estado': 
+      Definición de los estados 0-5
+
+* CLASE 'Multiplexora': 
+  Debe implementar una función estática que crea una hebra demonio. 
+  Esta hebra toma mensajes de varias colas de entrada (una por vecino) y los 
+  redirige a una única cola de entrada central (inputQueue) para facilitar 
+  el procesamiento en el nodo.
+
+* CLASE 'Nodo':
+    - Implementa la interfaz Runnable.
+    - Su constructor recibe su ID y la lista de canales (BlockingQueue) que 
+      lo conectan con sus vecinos.
+    - El método 'run()' implementa la máquina de estados descrita y debe 
+      incluir logs de la actividad.
+
+═══════════════════════════════════════════════════════════════════════════════
+PARTE B: VISTA (GUI)
+═══════════════════════════════════════════════════════════════════════════════
+
+* CLASE 'Panel': 
+  Debe contener áreas de texto independientes para mostrar los logs de 
+  mensajes de cada nodo y un botón "Iniciar".
+
+* INTERFAZ 'TipListener': 
+  Se utiliza para separar la lógica del protocolo de la interfaz gráfica. 
+  Debe definir los métodos:
+  
+    - mensajeEnviado(Mensaje m, int emisor)
+    - mensajeRecibido(Mensaje m, int receptor)
+    - cambioEstado(Estado estado, int nodo)
+
+* INTEGRACIÓN: 
+  La clase Nodo debe permitir registrar un listener. Cuando ocurre un evento, 
+  el nodo notifica al listener, y el Panel (que implementa esta interfaz) 
+  actualiza la GUI. Es necesario usar una hebra dispatcher para las 
+  actualizaciones de la UI.
+
+* EJECUCIÓN: 
+  Se debe utilizar un ejecutor (Executor) para crear y lanzar las hebras de 
+  los nodos al pulsar el botón "Iniciar".
+
+================================================================================
+                           ESTRUCTURA DE ARCHIVOS
+================================================================================
+
+prTIPSimulator/
+├── TipoMensaje.java     - Enum: req, ack, cara, cruz, lider, noLider
+├── Mensaje.java         - Record inmutable (tipo, emisor)
+├── MensajeExtendido.java - Record con información del canal de origen
+├── Estado.java          - Enum de los 6 estados del nodo
+├── Multiplexora.java    - Crea hebras demonio multiplexoras
+├── TipListener.java     - Interfaz para eventos del protocolo
+├── Nodo.java            - Implementa Runnable, máquina de estados completa
+├── Panel.java           - GUI con áreas de texto por nodo + botón Iniciar
+├── CrearNodos.java      - Configuraciones de topología (2, 3, 4 nodos)
+└── Principal.java       - Clase principal con main()
+
+hebras/
+└── Hebras.java          - Utilidades: log(), thread(), sleep()
+
+================================================================================
+                         DIAGRAMA DE ESTADOS
+================================================================================
+
+                    ┌─────────────┐
+                    │  Estado 0   │
+                    │  esperoReq  │◄────────────────────────┐
+                    └──────┬──────┘                         │
+                           │ (queda 1 vecino sin req)       │
+                           ▼                                │
+                    ┌─────────────┐                         │
+                    │  Estado 1   │                         │
+                    │  envioAck   │                         │
+                    └──────┬──────┘                         │
+                           │ (envía acks)                   │
+                           ▼                                │
+                    ┌─────────────┐                         │
+                    │  Estado 2   │                         │
+                    │  envioReq   │                         │
+                    └──────┬──────┘                         │
+                           │ (envía req a posible padre)    │
+                           ▼                                │
+                    ┌─────────────┐                         │
+                    │  Estado 3   │                         │
+                    │  esperoAck  │                         │
+                    └──────┬──────┘                         │
+                           │                                │
+              ┌────────────┴────────────┐                   │
+              │                         │                   │
+         (recibe ack)              (recibe req)             │
+              │                         │                   │
+              ▼                         ▼                   │
+     ┌─────────────┐           ┌─────────────┐              │
+     │  Estado 5   │           │  Estado 4   │              │
+     │finalizacion │           │ contencion  │──────────────┘
+     │  (no líder) │           └──────┬──────┘   (tirada igual)
+     └─────────────┘                  │
+                                      │ (tirada distinta)
+                                      ▼
+                              ┌─────────────┐
+                              │  Estado 5   │
+                              │finalizacion │
+                              │(líder/hijo) │
+                              └─────────────┘
+
+================================================================================

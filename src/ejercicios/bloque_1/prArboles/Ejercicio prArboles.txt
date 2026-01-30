@@ -1,0 +1,131 @@
+===============================================================================
+DISEÑO DE SISTEMAS DISTRIBUIDOS Y CONCURRENTES
+ETSI-TELECOMUNICACIÓN
+COLECCIONES E INTERFACES FUNCIONALES
+PROYECTO prArboles
+===============================================================================
+
+***** OBJETIVO DE LA PRÁCTICA *****
+El objetivo de la práctica es implementar un sistema que represente la estructura
+jerárquica de una empresa utilizando una estructura de datos árbol. En el siguiente
+diagrama UML se muestran las clases que intervienen en el proyecto:
+
+La clase Empleado representa a los trabajadores de una empresa. La clase ArbolNodo<T>
+se utiliza para construir árboles genéricos de objetos de tipo T. Un árbol es una estructura
+recursiva formada por nodos que se organizan por niveles. Un árbol un único nodo raíz,
+y cada nodo (que contiene un valor de tipo T) puede tener anidados cualquier número de
+nodos hijos que son descendientes directos. En la siguiente figura se muestra un ejemplo
+de un árbol, usando la estructura que se pide en el proyecto.
+
+Los objetos de tipo NodoArbol<T> se muestran en color naranja. El nodo raíz es el nodo
+del que descienden el resto de nodos de la estructura. Cada nodo tiene un
+ArrayList<NodoArbol<T>> con las referencias a todos los nodos que son sus hijos. En el
+dibujo, los objetos ArrayList se muestran en color azul. La estructura es recursiva porque
+todos los nodos son del mismo tipo (tienen la misma estructura). Los nodos que no tienen
+hijos se denominan hojas.
+
+La clase JerarquiaEmpleados permite almacenar a los empleados de una empresa con sus
+relaciones jerárquicas entre empleados “jefes” y “subordinados” utilizando la estructura
+de árbol definida por ArbolNodo<T> . En concreto, la clase JerarquiaEmpeados tiene
+como variable de instancia la referencia al nodo con la información del Director General
+de la empresa (el ceo). Este nodo es la raíz del árbol que contendrá toda la estructura de
+la empresa.
+
+En la siguiente figura se muestran objetos de tipo JerarquiaEmpleados (empresa),
+NodoArbol<Empleado> (ceo) y ArrayList<Empleado> y sus relaciones. El carácter
+recursivo de la clase NodoArbol se observa en el ciclo que forman las clases
+NodoArbol<Empleado> y ArrayList<NodoArbol<Empleado>>.
+
+===============================================================================
+IMPLEMENTACIÓN: CLASES Y MÉTODOS
+===============================================================================
+
+1 – Clase Empleado
+Representa empleados de empresas. Cada empleado tiene como variables de instancia:
+- nombre: nombre completo (String)
+- puesto: posición que ocupa en la compañía (String
+- sueldo: salario del empleado (double)
+Define estas variables como finales para que los objetos sean inmutables
+Añade los siguientes métodos:
+1. Constructor con todos los campos.
+2. Métodos nombre(), puesto() y sueldo().
+3. equals() y hashCode() basados en el nombre.
+4. toString() con formato: "Laura Gómez (Directora General, 90000.0 €)".
+
+-------------------------------------------------------------------------------
+
+2 – Clase genérica NodoArbol<T>
+Representa un nodo de un árbol. Cada nodo tiene dos variables de instancia:
+- T valor: con el valor almacenado en el nodo
+- List<NodoArbol<T>> hijos: la lista con las referencias a sus nodos hijos
+  (descendientes directos)
+Métodos de la clase NodoArbol
+- Constructor NodoArbol(T valor) que inicializa el valor e inicializa a vacío la lista
+  hijos.
+- T valor(): devuelve el valor del nodo.
+- List<NodoArbol<T>> hijos(): devuelve una referencia a la lista hijos
+- boolean esHoja(): Comprueba si el nodo es una hoja (no tiene hijos).
+- List<T> descendientes(): devuelve una lista con todos los valores de los nodos
+  descendientes (incluido this) . Nota: este algoritmo es recursivo. Al final del enunciado
+  se explica cómo resolverlo.
+- boolean esDescendiente(T v): comprueba si v es el valor de algún descendiente.
+
+-------------------------------------------------------------------------------
+
+Ejercicio 3 – Clase JerarquiaEmpleados
+Esta clase tiene como variable de instancia un NodoArbol<Empleado> (ceo) para
+almacenar la estructura jerárquica de la empresa. El Director General es la raíz del árbol.
+La clase proporciona los siguientes métodos:
+- JerarquiaEmpleados(Empleado ceo): Constructor que crea la raíz del árbol con la
+  información del ceo.
+- NodoArbol<Empleado> director(): devuelve una referencia al nodo raíz.
+- void nuevoEmpleado (NodoArbol<Empleado> jefe, Empleado sub): añade el
+  empleado sub como subordinado del jefe.
+- void imprimeJerarquia(): recorre el árbol en profundidad imprimiendo información
+  sobre los empleados. Nota: este algoritmo es recursivo. Al final del enunciado se
+  explica cómo resolverlo.
+  Para escribir la información de cada nodo de forma escalonada (en función del nivel en
+  el que se encuentra en el árbol) se puede usar " ".repeat(nivel*2) que construye una
+  cadena de caracteres con tantos blancos como se indica en el argumento de repeat.
+- List<T> empleados(): devuelve una lista con los empleados de la empresa.
+
+Ejercicio 3 – Completa el método Main implementando las funciones que se
+piden.
+
+===============================================================================
+NOTA SOBRE LA RECURSIVIDAD SOBRE ÁRBOLES
+===============================================================================
+Como los árboles no son estructuras lineales, su recorrido es más complicado que el de
+las listas o los conjuntos (que pueden recorrerse de forma lineal)
+
+Existen dos formas canónicas de recorrer un árbol:
+
+***** 1. Recorrido primero en profundidad (dfs- depth-first search) *****
+El recorrido dfs visita los nodos del árbol de arriba-abajo y de izquierda a derecha. En
+este caso del árbol de la figura los nodos se visitan en el orden siguiente:
+D,E,F,G,H,I,J,K,L,M
+
+Para recorrer un árbol de este modo se utiliza recursión (que implementa una pila lifo)
+del modo siguiente
+void dfs(nodo){
+  Visito (nodo) //por ejemplo System.out.println(nodo.valor())
+  Para cada nodoHijo de nodo
+    dfs(nodoHijo)
+}
+
+***** 2. Recorrido primero en amplitud (bfs- breadth-first search) *****
+El recorrido bfs visita los nodos del árbol de izquierda a derecha y de arriba abajo, es
+decir, recorre el árbol por niveles. En este caso del árbol de la figura los nodos se visitan
+en el orden siguiente: D,E,G,F,H,J,M,I,K,L
+
+Para recorrer un árbol de este modo se utiliza una cola Fifo del modo siguiente
+void bfs(nodo){
+  Queue fifo = new Queue
+  fifo.add(nodo)
+  while (fifo.size()!=0){
+    nodo = fifo.remove()
+    visito(nodo) //por ejemplo System.out.println(nodo.valor())
+    Para cada nodoHijo de nodo
+      fifo.add(nodoHijo)
+  }
+}

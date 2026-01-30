@@ -1,0 +1,383 @@
+================================================================================
+              PROYECTO CONCURLAB: APLICACIÓN INTEGRADORA DE DSDC
+================================================================================
+
+OBJETIVO GENERAL
+----------------
+El objetivo de esta práctica es construir una aplicación con una interfaz de
+usuario (GUI) que muestre una cuadrícula de números generados de forma aleatoria
+a la que se le irán añadiendo distintas funcionalidades de manera incremental.
+
+FUNCIONALIDADES FINALES:
+  1. Cuadrícula NxN con números aleatorios (0-999)
+  2. Actualización automática de celdas (modo aleatorio/secuencial)
+  3. Control de velocidad de actualización
+  4. Ordenación de números (usando SwingWorker)
+  5. Reinicio de la cuadrícula
+
+TAMAÑO: N = 10 (configurable como parámetro)
+
+INTERFAZ FINAL:
++-----------------------------------------------------+
+| [✓] Modo secuencia  [Reiniciar] [Ordenar]          | <- NORTE
++-----------------------------------------------------+
+|                                                     |
+|        [Cuadrícula 10x10 de números]               | <- CENTRO
+|                                                     |
++-----------------------------------------------------+
+|  [- Más Lento]  Velocidad: 300ms  [+ Más Rápido]   | <- SUR
++-----------------------------------------------------+
+
+================================================================================
+                                   NIVEL 1
+================================================================================
+OBJETIVO: Crear la estructura básica de la GUI con una cuadrícula de números.
+
+REQUISITOS:
+  - Cuadrícula: array bidimensional de JLabel (JLabel[][])
+  - Tamaño: NxN (parámetro del constructor del Panel)
+  - Ubicación: Centro del panel (BorderLayout.CENTER)
+  - Contenido: Números aleatorios entre 0 y 999
+  - Color: Todas las celdas del mismo color (ej: gris claro)
+
+IMPLEMENTACIÓN:
+  1. Crear clase Panel que extienda JPanel
+  2. Constructor: Panel(int N)
+  3. Usar GridLayout(N, N) para la cuadrícula
+  4. Cada celda es un JLabel con:
+     - Texto centrado
+     - Fondo opaco (setOpaque(true))
+     - Borde visible
+     - Número aleatorio como texto
+
+FUNCIONES ÚTILES:
+  JPanel:
+    - setBorder(BorderFactory.createEmptyBorder(10,10,10,10))
+      -> Añade márgenes al panel
+  
+  JLabel:
+    - new JLabel("123", SwingConstants.CENTER)
+      -> Crea label con texto centrado
+    - setBackground(Color.LIGHT_GRAY)
+      -> Color de fondo
+    - setOpaque(true)
+      -> Hace visible el color de fondo (OBLIGATORIO)
+    - setBorder(BorderFactory.createLineBorder(Color.BLACK))
+      -> Añade borde a la celda
+
+RESULTADO ESPERADO:
+  Ventana con cuadrícula de 10x10 mostrando números aleatorios.
+
+
+================================================================================
+                                   NIVEL 2
+================================================================================
+OBJETIVO: Añadir animación con actualización automática de celdas aleatorias.
+
+REQUISITOS:
+  - Usar javax.swing.Timer para actualización periódica
+  - Intervalo inicial: 300 ms
+  - Funcionamiento:
+    1. Cada 300ms, seleccionar una celda aleatoria
+    2. Resaltar la celda (ej: color amarillo)
+    3. Restaurar el color de la celda anterior
+    4. Incrementar el valor en 1 (módulo 1000)
+
+IMPLEMENTACIÓN:
+  Timer timer = new Timer(300, e -> actualiza());
+  timer.start();
+
+  Método actualiza():
+    - Llama a actualizaAleatorio()
+  
+  Método actualizaAleatorio():
+    - Selecciona fila y columna aleatoria
+    - Cambia color de la celda anterior a gris (si existe)
+    - Cambia color de la nueva celda a amarillo
+    - Incrementa el valor: (valorActual + 1) % 1000
+
+VARIABLES DE ESTADO NECESARIAS:
+  - int filaResaltada = -1
+  - int colResaltada = -1
+
+RESULTADO ESPERADO:
+  La cuadrícula muestra una celda amarilla que cambia de posición
+  cada 300ms, incrementando los valores.
+
+
+================================================================================
+                                   NIVEL 3
+================================================================================
+OBJETIVO: Permitir control de la velocidad de actualización.
+
+REQUISITOS:
+  - Dos botones en el SUR del panel
+  - Botones: "Más Lento" (aumenta delay) / "Más Rápido" (reduce delay)
+  - Incremento/decremento: 50 ms
+  - Límites: mínimo 50ms, máximo 2000ms
+  - OPCIONAL: Label mostrando la velocidad actual
+
+IMPLEMENTACIÓN:
+  Método cambiarVelocidad(int delta):
+    - Calcular: nuevoDelay = delay + delta
+    - Validar límites (50-2000)
+    - Actualizar: timer.setDelay(nuevoDelay)
+
+  ActionListener para botones:
+    - btnRapido: cambiarVelocidad(-50)
+    - btnLento: cambiarVelocidad(+50)
+
+LAYOUT SUGERIDO (SUR):
+  [- Más Lento]  [Velocidad: 300ms]  [+ Más Rápido]
+
+RESULTADO ESPERADO:
+  El usuario puede acelerar/desacelerar la animación con los botones.
+
+
+================================================================================
+                                   NIVEL 4
+================================================================================
+OBJETIVO: Permitir alternar entre modo aleatorio y secuencial.
+
+REQUISITOS:
+  - JCheckBox en el NORTE: "Modo secuencia"
+  - Estado inicial: desmarcado (modo aleatorio)
+  - Modo secuencial: recorre la cuadrícula desde (0,0) hasta (N-1,N-1)
+    y vuelve a empezar
+
+IMPLEMENTACIÓN:
+  Método actualiza() (modificado):
+    if (chkSecuencial.isSelected()) {
+        actualizaSecuencia();
+    } else {
+        actualizaAleatorio();
+    }
+
+  Método actualizaSecuencia():
+    - Resalta celda en posición (nextFila, nextCol)
+    - Incrementa valor
+    - Avanza a siguiente celda:
+      nextCol++
+      si nextCol >= N:
+          nextCol = 0
+          nextFila++
+          si nextFila >= N:
+              nextFila = 0
+
+VARIABLES ADICIONALES:
+  - int nextFila = 0
+  - int nextCol = 0
+
+LAYOUT NORTE (actualizado):
+  [✓ Modo secuencia]  [Reiniciar]  [Ordenar]
+
+RESULTADO ESPERADO:
+  Al marcar el checkbox, la celda amarilla recorre la cuadrícula
+  de izquierda a derecha, arriba a abajo.
+
+
+================================================================================
+                                   NIVEL 5
+================================================================================
+OBJETIVO: Ordenar los números de la cuadrícula usando SwingWorker.
+
+REQUISITOS:
+  - Botón "Ordenar" en el NORTE
+  - Durante la ordenación:
+    * Deshabilitar botón "Ordenar"
+    * Pausar el timer
+    * Limpiar celda resaltada
+  - Algoritmo: MergeSort (Divide y Vencerás)
+  - Al terminar:
+    * Habilitar botón "Ordenar"
+    * Reiniciar el timer
+    * Mostrar números ordenados de menor a mayor
+
+IMPLEMENTACIÓN:
+
+  1. CLASE Worker extends SwingWorker<List<Integer>, Void>
+     
+     Atributos:
+       - Panel panel
+       - List<Integer> datos
+     
+     Constructor:
+       Worker(Panel panel, List<Integer> datos)
+     
+     Métodos:
+       - doInBackground(): List<Integer>
+         -> Ordena la lista usando ordenar()
+       
+       - done(): void
+         -> Llama a panel.actualizaOrdenado(get())
+       
+       - ordenar(List<Integer> lista): List<Integer>
+         -> Algoritmo recursivo MergeSort
+       
+       - mezclar(List<Integer> izq, List<Integer> der): List<Integer>
+         -> Mezcla dos listas ordenadas
+
+  2. MÉTODO Panel.actualizaOrdenar()
+     
+     timer.stop();
+     btnOrdenar.setEnabled(false);
+     limpiarResaltado();
+     
+     Worker worker = new Worker(this, foto());
+     worker.execute();
+
+  3. MÉTODO Panel.actualizaOrdenado(List<Integer> ordenada)
+     
+     - Rellenar cuadrícula con números ordenados
+     - btnOrdenar.setEnabled(true)
+     - timer.start()
+
+  4. MÉTODO Panel.foto(): List<Integer>
+     
+     - Captura todos los números de la cuadrícula en una lista
+
+ALGORITMO MERGESORT (Pseudocódigo):
+
+  ordenar(lista):
+    si lista.size <= 1:
+        return lista
+    
+    medio = lista.size / 2
+    izquierda = ordenar(lista[0..medio])
+    derecha = ordenar(lista[medio..fin])
+    
+    return mezclar(izquierda, derecha)
+
+  mezclar(izq, der):
+    resultado = []
+    i = 0, j = 0
+    
+    mientras i < izq.size Y j < der.size:
+        si izq[i] <= der[j]:
+            resultado.add(izq[i++])
+        sino:
+            resultado.add(der[j++])
+    
+    // Añadir restantes
+    añadir resto de izq[i..] a resultado
+    añadir resto de der[j..] a resultado
+    
+    return resultado
+
+BOTÓN "Reiniciar" (añadir también en Nivel 5):
+  - Genera nuevos números aleatorios
+  - Resetea posición secuencial a (0,0)
+  - Habilita todos los controles
+  - Reinicia el timer si estaba parado
+
+RESULTADO ESPERADO:
+  Al pulsar "Ordenar", la interfaz permanece responsiva mientras
+  se ordenan los números. Tras 0.5-1 segundo, aparecen ordenados.
+
+
+================================================================================
+                      ESPECIFICACIÓN DE CLASES (UML)
+================================================================================
+
++-------------------------------------------------------------+
+|                          Principal                           |
++-------------------------------------------------------------+
+| + main(String[] args): void                                 |
+| + crearGUI(JFrame frame): void                              |
++-------------------------------------------------------------+
+
++-------------------------------------------------------------+
+|                      Panel extends JPanel                    |
++-------------------------------------------------------------+
+| - N: int                                                    |
+| - cuadro: JLabel[][]                                        |
+| - timer: Timer                                              |
+| - random: Random                                            |
+| - delay: int                                                |
+| - filaResaltada: int                                        |
+| - colResaltada: int                                         |
+| - nextFila: int                                             |
+| - nextCol: int                                              |
+| - chkSecuencial: JCheckBox                                  |
+| - btnOrdenar: JButton                                       |
+| - btnReiniciar: JButton                                     |
++-------------------------------------------------------------+
+| + Panel(int N)                                              |
+| - foto(): List<Integer>                                     |
+| - reiniciar(): void                                         |
+| - colorearCelda(int fila, int col, Color color): void      |
+| - actualizaAleatorio(): void                                |
+| - actualizaSecuencia(): void                                |
+| - actualiza(): void                                         |
+| - actualizaOrdenado(List<Integer> ordenada): void          |
+| - actualizaOrdenar(): void                                  |
+| - cambiarVelocidad(int delta): void                         |
++-------------------------------------------------------------+
+
++-------------------------------------------------------------+
+|         Worker extends SwingWorker<List<Integer>, Void>      |
++-------------------------------------------------------------+
+| - panel: Panel                                              |
+| - datos: List<Integer>                                      |
++-------------------------------------------------------------+
+| + Worker(Panel panel, List<Integer> datos)                 |
+| # doInBackground(): List<Integer>                           |
+| # done(): void                                              |
+| - ordenar(List<Integer> lista): List<Integer>               |
+| - mezclar(List<Integer> izq, List<Integer> der):           |
+|           List<Integer>                                     |
++-------------------------------------------------------------+
+
+RELACIONES:
+  - Principal crea Panel
+  - Panel crea Worker
+  - Worker actualiza Panel (mediante actualizaOrdenado)
+
+
+================================================================================
+                            CRITERIOS DE EVALUACIÓN
+================================================================================
+
+Nivel 1 (20%): Cuadrícula mostrada correctamente
+Nivel 2 (20%): Animación funcionando con timer
+Nivel 3 (15%): Control de velocidad operativo
+Nivel 4 (15%): Modo secuencial implementado
+Nivel 5 (30%): Ordenación con SwingWorker + Reiniciar
+  - SwingWorker correctamente usado (15%)
+  - Algoritmo MergeSort funcional (10%)
+  - Botón Reiniciar (5%)
+
+EXTRAS (hasta +10%):
+  - Look & Feel del sistema (+2%)
+  - Tooltips en botones (+2%)
+  - Validaciones robustas (+3%)
+  - Gestión de recursos (detener timer) (+3%)
+
+TOTAL: 100% + 10% extras = 110% máximo
+
+
+================================================================================
+                                  NOTAS FINALES
+================================================================================
+
+1. El timer debe iniciarse automáticamente al crear la GUI.
+
+2. Durante la ordenación, el timer debe pausarse y reanudarse al terminar.
+
+3. El algoritmo de ordenación DEBE ser MergeSort (recursivo).
+
+4. Los números se ordenan de MENOR a MAYOR.
+
+5. El método foto() captura los valores en orden: fila 0 completa,
+   luego fila 1, etc.
+
+6. Al reiniciar, se mantiene el estado del checkbox (modo aleatorio/secuencial).
+
+7. IMPORTANTE: El SwingWorker debe usarse para mantener la interfaz responsiva.
+   Sin SwingWorker, la aplicación se congelará durante la ordenación.
+
+8. Se recomienda usar constantes para los valores mágicos (MAX_VALUE = 1000,
+   MIN_DELAY = 50, etc.)
+
+
+================================================================================

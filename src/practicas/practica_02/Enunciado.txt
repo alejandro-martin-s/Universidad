@@ -1,0 +1,121 @@
+================================================================================
+                 DISEÑO DE SISTEMAS DISTRIBUIDOS Y CONCURRENTES
+                          ETSI-Telecomunicación
+                    Colecciones e interfaces funcionales
+================================================================================
+
+                    PRÁCTICA 2 – Proyecto prAsignaturas
+
+OBJETIVO:
+Construir clases para gestionar asignaturas y sus dependencias en un plan de
+estudios.
+
+================================================================================
+1. CLASE ASIGNATURA (ya implementada)
+================================================================================
+Representa asignaturas del plan de estudios de forma simplificada.
+
+Variables de instancia (finales):
+  • codigo: código único (String)
+  • nombre: nombre completo (String)
+  • año: curso en el que se imparte (int)
+
+Métodos:
+  1. Constructor con todos los campos
+  2. Métodos codigo(), nombre() y año()
+  3. equals() y hashCode() basados en el código
+  4. toString() con formato: "PRG-101 - Programación I (1)"
+
+================================================================================
+2. CLASE GrafoException
+================================================================================
+Clase de excepciones no comprobadas (RuntimeException) para gestionar las
+excepciones de la clase Grafo.
+
+================================================================================
+3. CLASE GENÉRICA Grafo<T>
+================================================================================
+Representa un grafo dirigido.
+Estructura de datos: Map<T, Set<T>> (lista de adyacencia)
+
+Métodos:
+  • void nuevoNodo(T nodo)
+    Añade un nodo al grafo
+
+  • void nuevaArista(T orig, T dest)
+    Añade la arista orig->dest
+    Lanza excepción si alguno de los nodos no está en el grafo
+
+  • Set<T> nodos()
+    Devuelve los nodos del grafo
+
+  • Set<T> vecinos(T nodo)
+    Devuelve los sucesores directos
+    Lanza excepción si el nodo no está en el grafo
+
+  • boolean existe(T orig, T dest)
+    Comprueba si la arista orig->dest existe
+    Lanza excepción si algún nodo no está en el grafo
+
+  • void eliminaNodo(T nodo)
+    Elimina un nodo y todas sus aristas
+
+  • void mostrarGrafo()
+    Muestra el grafo por consola
+
+================================================================================
+4. CLASE GrafoUniversidad
+================================================================================
+Usa Grafo<Asignatura> para representar el plan de estudios.
+Una arista asig1 → asig2 significa que asig1 es prerrequisito de asig2.
+
+Métodos:
+  • void nuevaAsig(Asignatura s)
+    Añade una asignatura
+
+  • void nuevoPre(Asignatura pre, Asignatura s)
+    Registra un prerrequisito
+
+  • Set<Asignatura> dependencias(Asignatura s)
+    Asignaturas que dependen directamente de s
+
+  • Set<Asignatura> prerrequisitos(Asignatura s)
+    Prerrequisitos directos e indirectos de s (usar algoritmo DFS)
+
+  • void imprimeDependencias()
+    Muestra el grafo de dependencias completo
+
+================================================================================
+ALGORITMO DFS (Depth-First Search)
+================================================================================
+Se utiliza para visitar todos los nodos alcanzables desde un nodo inicial,
+evitando ciclos mediante un conjunto de nodos visitados.
+
+Funcionamiento:
+  1. Si el nodo ya está en el conjunto de visitados, se descarta
+  2. En caso contrario, se añade al conjunto y se llama recursivamente a
+     dfs() para cada vecino
+
+Ejemplo: desde el nodo D, se visitan recursivamente todos sus sucesores sin
+repetir nodos.
+
+================================================================================
+CLASE Main - SALIDA ESPERADA
+================================================================================
+
+Grafo de asignaturas y prerrequisitos:
+  PRG-101 - Programación I (1) → PRG-201 - Programación II (2)
+  PRG-201 - Programación II (2) → POO-202 - Programación Orientada a Objetos (2)
+  POO-202 - Programación Orientada a Objetos (2) → SO-301 - Sistemas Operativos (3)
+  SO-301 - Sistemas Operativos (3) → SD-401 - Sistemas Distribuidos (4)
+
+Asignaturas que dependen de POO:
+  SO-301 - Sistemas Operativos (3)
+
+Todos los prerrequisitos de 'Sistemas Distribuidos':
+  PRG-101 - Programación I (1)
+  PRG-201 - Programación II (2)
+  POO-202 - Programación Orientada a Objetos (2)
+  SO-301 - Sistemas Operativos (3)
+
+================================================================================

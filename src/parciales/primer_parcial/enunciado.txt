@@ -1,0 +1,28 @@
+Descripción del Primer Parcial de Java
+
+El primer parcial de Java consiste en desarrollar una aplicación de gestión para una "Plataforma de Compras" (simulando un e-commerce simplificado).
+
+Temas principales evaluados:
+1.  **Programación Orientada a Objetos (POO):**
+    *   **Clases y Objetos:** Definición de entidades como `Cliente`, `Producto`, `Cesta`.
+    *   **Herencia:** La clase `ProductoRebajado` hereda de `Producto` para reutilizar código y modificar el comportamiento del precio (polimorfismo).
+    *   **Encapsulamiento:** Uso de modificadores de acceso (`private`, `public`) y métodos de acceso.
+
+2.  **Colecciones (Java Collections Framework):**
+    *   **Mapas (`Map`):** Uso intensivo de `Map` (como `TreeMap`) en la clase `Cesta` para asociar productos con cantidades (`Map<Producto, Integer>`) y en `PlataformaCompras` para asociar clientes con sus cestas activas (`Map<Cliente, Cesta>`).
+    *   **Conjuntos (`Set`):** Uso de `Set` (`HashSet`) para mantener un registro de clientes únicos en `PlataformaCompras`.
+    *   **Listas (`List`):** Uso de `List` para devolver colecciones de datos (DNIs, clientes VIP, etc.).
+
+3.  **Manejo de Excepciones:**
+    *   Creación y uso de una excepción personalizada `ComprasException` para manejar errores lógicos (como intentar eliminar un producto que no está en la cesta o crear una compra para un cliente que ya tiene una).
+
+4.  **Métodos fundamentales de `Object`:**
+    *   Implementación correcta de `equals()` y `hashCode()` (esencial para que las clases funcionen correctamente como claves en `Map` o elementos en `Set`).
+    *   Sobreescritura de `toString()` para la representación textual de los objetos.
+
+5.  **Lógica de Negocio:**
+    *   Cálculo de precios totales iterando sobre los contenidos de la cesta.
+    *   Aplicación de descuentos en `ProductoRebajado`.
+    *   Gestión del estado de las compras (activas/pagadas).
+
+En resumen, el examen evalúa la capacidad de modelar un problema real utilizando estructuras de datos adecuadas, relaciones entre clases y buenas prácticas de programación en Java.

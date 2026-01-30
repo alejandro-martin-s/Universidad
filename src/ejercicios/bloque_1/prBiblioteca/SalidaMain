@@ -1,0 +1,141 @@
+INVENTARIO DE LA BIBLIOTECA
+Libro{titulo='Structure and Interpretation of Computer Programs', autores=[Harold Abelson, Gerald Jay Sussman], año=1996}: 10 ejemplares
+Libro{titulo='Artificial Intelligence: A Modern Approach', autores=[Peter Norvig, Stuart Russell], año=2020}: 4 ejemplares
+Libro{titulo='Database System Concepts', autores=[Henry F. Korth, Abraham Silberschatz, S. Sudarshan], año=2020}: 9 ejemplares
+Libro{titulo='Clean Code', autores=[Robert C. Martin], año=2008}: 4 ejemplares
+Libro{titulo='Computer Networks', autores=[David J. Wetherall, Andrew S. Tanenbaum], año=2020}: 1 ejemplares
+Libro{titulo='Distributed Systems: Principles and Paradigms', autores=[Maarten Van Steen, Andrew S. Tanenbaum], año=2007}: 5 ejemplares
+Libro{titulo='Head First Design Patterns', autores=[Elisabeth Robson, Eric Freeman], año=2020}: 3 ejemplares
+Libro{titulo='The Pragmatic Programmer', autores=[David Thomas, Andrew Hunt], año=2019}: 3 ejemplares
+Libro{titulo='Refactoring: Improving the Design of Existing Code', autores=[Martin Fowler], año=2018}: 5 ejemplares
+Libro{titulo='Compilers: Principles, Techniques, and Tools', autores=[Jeffrey D. Ullman, Alfred V. Aho, Monica S. Lam, Ravi Sethi], año=2006}: 5 ejemplares
+Libro{titulo='Effective Java', autores=[Joshua Bloch], año=2018}: 2 ejemplares
+Libro{titulo='Java Concurrency in Practice', autores=[Brian Goetz], año=2006}: 7 ejemplares
+Libro{titulo='Domain-Driven Design', autores=[Eric Evans], año=2003}: 9 ejemplares
+Libro{titulo='Patterns of Enterprise Application Architecture', autores=[Martin Fowler], año=2002}: 9 ejemplares
+Libro{titulo='Clean Architecture', autores=[Robert C. Martin], año=2017}: 3 ejemplares
+Libro{titulo='Introduction to Algorithms', autores=[Ronald L. Rivest, Charles E. Leiserson, Thomas H. Cormen, Clifford Stein], año=2022}: 1 ejemplares
+Libro{titulo='The Mythical Man-Month', autores=[Frederick P. Brooks Jr.], año=1995}: 2 ejemplares
+Libro{titulo='Operating System Concepts', autores=[Greg Gagne, Abraham Silberschatz, Peter Baer Galvin], año=2018}: 9 ejemplares
+Libro{titulo='Modern Operating Systems', autores=[Herbert Bos, Andrew S. Tanenbaum], año=2022}: 1 ejemplares
+
+
+TÍTULOS DE LA BIBLIOTECA
+Structure and Interpretation of Computer Programs
+Artificial Intelligence: A Modern Approach
+Database System Concepts
+Clean Code
+Computer Networks
+Distributed Systems: Principles and Paradigms
+Head First Design Patterns
+The Pragmatic Programmer
+Refactoring: Improving the Design of Existing Code
+Compilers: Principles, Techniques, and Tools
+Effective Java
+Java Concurrency in Practice
+Domain-Driven Design
+Patterns of Enterprise Application Architecture
+Clean Architecture
+Introduction to Algorithms
+The Mythical Man-Month
+Operating System Concepts
+Modern Operating Systems
+
+
+NÚMERO DE EJEMPLARES QUE HAY EN LA BIBLIOTECA
+92
+
+
+LISTA DE AUTORES
+Elisabeth Robson
+Harold Abelson
+Maarten Van Steen
+Abraham Silberschatz
+Herbert Bos
+Peter Norvig
+Andrew Hunt
+Gerald Jay Sussman
+S. Sudarshan
+Brian Goetz
+Charles E. Leiserson
+Stuart Russell
+David J. Wetherall
+Jeffrey D. Ullman
+Robert C. Martin
+Eric Freeman
+Monica S. Lam
+Martin Fowler
+Ravi Sethi
+Peter Baer Galvin
+Greg Gagne
+Ronald L. Rivest
+David Thomas
+Joshua Bloch
+Frederick P. Brooks Jr.
+Alfred V. Aho
+Henry F. Korth
+Andrew S. Tanenbaum
+Eric Evans
+Thomas H. Cormen
+Clifford Stein
+
+
+PUBLICACIONES CON UN SOLO AUTOR
+Clean Code
+Refactoring: Improving the Design of Existing Code
+Effective Java
+Java Concurrency in Practice
+Domain-Driven Design
+Patterns of Enterprise Application Architecture
+Clean Architecture
+The Mythical Man-Month
+
+
+PUBLICACIONES POSTERIORES A 2019
+Artificial Intelligence: A Modern Approach
+Database System Concepts
+Clean Code
+Computer Networks
+Distributed Systems: Principles and Paradigms
+Head First Design Patterns
+The Pragmatic Programmer
+Refactoring: Improving the Design of Existing Code
+Compilers: Principles, Techniques, and Tools
+Effective Java
+Java Concurrency in Practice
+Domain-Driven Design
+Patterns of Enterprise Application Architecture
+Clean Architecture
+Introduction to Algorithms
+Operating System Concepts
+Modern Operating Systems
+
+
+LIBROS DEL PUBLICADOS POR Andrew S. Tanenbaum
+Computer Networks
+Distributed Systems: Principles and Paradigms
+Modern Operating Systems
+
+
+NÚMERO DE EJEMPLARES DEL LIBRO CON TÍTULO Domain-Driven Design
+9
+LIBROS ORDENADOS
+Libro{titulo='Artificial Intelligence: A Modern Approach', autores=[Peter Norvig, Stuart Russell], año=2020}
+Libro{titulo='Clean Architecture', autores=[Robert C. Martin], año=2017}
+Libro{titulo='Clean Code', autores=[Robert C. Martin], año=2008}
+Libro{titulo='Compilers: Principles, Techniques, and Tools', autores=[Jeffrey D. Ullman, Alfred V. Aho, Monica S. Lam, Ravi Sethi], año=2006}
+Libro{titulo='Computer Networks', autores=[David J. Wetherall, Andrew S. Tanenbaum], año=2020}
+Libro{titulo='Database System Concepts', autores=[Henry F. Korth, Abraham Silberschatz, S. Sudarshan], año=2020}
+Libro{titulo='Distributed Systems: Principles and Paradigms', autores=[Maarten Van Steen, Andrew S. Tanenbaum], año=2007}
+Libro{titulo='Domain-Driven Design', autores=[Eric Evans], año=2003}
+Libro{titulo='Effective Java', autores=[Joshua Bloch], año=2018}
+Libro{titulo='Head First Design Patterns', autores=[Elisabeth Robson, Eric Freeman], año=2020}
+Libro{titulo='Introduction to Algorithms', autores=[Ronald L. Rivest, Charles E. Leiserson, Thomas H. Cormen, Clifford Stein], año=2022}
+Libro{titulo='Java Concurrency in Practice', autores=[Brian Goetz], año=2006}
+Libro{titulo='Modern Operating Systems', autores=[Herbert Bos, Andrew S. Tanenbaum], año=2022}
+Libro{titulo='Operating System Concepts', autores=[Greg Gagne, Abraham Silberschatz, Peter Baer Galvin], año=2018}
+Libro{titulo='Patterns of Enterprise Application Architecture', autores=[Martin Fowler], año=2002}
+Libro{titulo='Refactoring: Improving the Design of Existing Code', autores=[Martin Fowler], año=2018}
+Libro{titulo='Structure and Interpretation of Computer Programs', autores=[Harold Abelson, Gerald Jay Sussman], año=1996}
+Libro{titulo='The Mythical Man-Month', autores=[Frederick P. Brooks Jr.], año=1995}
+Libro{titulo='The Pragmatic Programmer', autores=[David Thomas, Andrew Hunt], año=2019}

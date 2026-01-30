@@ -1,0 +1,61 @@
+DISEÑO DE SISTEMAS DISTRIBUIDOS Y CONCURRENTES
+ETSI-Telecomunicación
+Tema: Colecciones e interfaces funcionales
+Proyecto: Sistema de Red de Transporte Público
+
+--------------------------------------------------------------------------------
+
+1. OBJETIVO DEL PROYECTO
+El objetivo es modelar una red de transporte público (metro, autobús o tren) mediante un grafo dirigido.
+- Cada estación es un nodo y cada línea conecta estaciones mediante tramos (aristas).
+- A diferencia de proyectos anteriores, el grafo es no dirigido y las aristas incluyen un peso (tiempo estimado de viaje en minutos).
+
+--------------------------------------------------------------------------------
+
+2. CLASE Estacion
+Representa una estación de transporte.
+
+Campos:
+- codigo (String): Código único (ej. "M-12").
+- nombre (String): Nombre de la estación.
+- zona (int): Zona tarifaria.
+
+Requisitos:
+- La clase debe ser inmutable (variables final).
+- equals() y hashCode() basados en 'codigo'.
+- toString() -> "M-05 Sol (zona 1)".
+
+--------------------------------------------------------------------------------
+
+3. CLASE GrafoException
+Excepción no comprobada (RuntimeException) para errores del grafo.
+
+--------------------------------------------------------------------------------
+
+4. CLASE GENÉRICA Grafo<T>
+Representación mediante listas de adyacencia con pesos:
+Map<T, Map<T, Integer>> adyacencia;
+(Ejemplo: A -> {B:4, C:7})
+
+Métodos requeridos (lanzar excepción si los nodos no existen):
+- void nuevoNodo(T n): Añade un nuevo nodo.
+- void nuevaArista(T a, T b, int label): Crea las conexiones A->B y B->A con peso 'label'.
+- Set<T> nodos(): Devuelve los nodos del grafo.
+- Map<T, Integer> vecinos(T n): Devuelve los nodos vecinos de 'n'.
+- boolean existe(T orig, T dest): Devuelve si existe arista entre 'orig' y 'dest'.
+- void eliminaNodo(T n): Elimina el nodo 'n'. Si no está, no hace nada.
+- void mostrarGrafo(): Muestra el grafo por consola.
+
+--------------------------------------------------------------------------------
+
+5. CLASE RedTransporte
+Gestiona el objeto Grafo<Estacion>.
+
+Métodos requeridos:
+- void nuevaEstacion(Estacion e): Registro de estación.
+- void nuevaConexion(Estacion a, Estacion b, int minutos): Crea conexiones A->B y B->A con duración indicada.
+- Set<Estacion> conexionesDirectas(Estacion e): Devuelve los vecinos directos.
+- boolean hayRuta(Estacion origen, Estacion destino): Indica si existe ruta entre dos estaciones. Requiere algoritmo BFS.
+- void imprimeRed(): Muestra la red completa por consola.
+- List<Estacion> estacionesPorZona(int zona): Devuelve las estaciones de una zona concreta.
+- List<String> nombresOrdenados(): Devuelve la lista de nombres de estaciones ordenados alfabéticamente.

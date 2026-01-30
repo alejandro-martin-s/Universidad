@@ -1,0 +1,134 @@
+================================================================================
+                    SEGUNDO PARCIAL - DISEÑO DE SISTEMAS DISTRIBUIDOS Y CONCURRENTES
+                                     PROBLEMA DE PAPÁ NOEL
+================================================================================
+
+DESCRIPCIÓN DEL PROBLEMA
+------------------------
+
+Se quiere simular el funcionamiento de una sala donde Papá Noel atiende a los
+niños que vienen a entregarle sus cartas con la lista de regalos que desean
+para Navidad.
+
+El sistema consta de los siguientes elementos:
+
+1. PAPÁ NOEL: Es una hebra que se ejecuta continuamente esperando recibir
+   cartas de los niños. Cuando recibe una carta, busca el regalo en su saco
+   (simulado con un sleep) y luego entrega el regalo al niño correspondiente.
+
+2. NIÑOS: Son N hebras (por defecto 15) que representan a los niños. Cada niño
+   llega a la sala después de un tiempo aleatorio, entrega su carta a Papá Noel
+   y espera a recibir su regalo antes de marcharse.
+
+3. SALA DE PAPÁ NOEL: Es el recurso compartido que debe ser implementado con
+   la sincronización adecuada. Es el monitor que coordina la interacción entre
+   Papá Noel y los niños.
+
+
+REQUISITOS DE SINCRONIZACIÓN
+----------------------------
+
+La clase SalaPapaNoel debe implementar correctamente la sincronización para que:
+
+1. Un niño entra en la sala, entrega su carta a Papá Noel y espera a que le
+   entreguen su regalo antes de marcharse.
+
+2. Papá Noel espera a que un niño le entregue una carta, la lee, busca el
+   regalo y se lo entrega al niño.
+
+3. Solo puede haber UN niño interactuando con Papá Noel a la vez (exclusión
+   mutua en la entrega de carta y recepción de regalo).
+
+4. El niño debe esperar a que Papá Noel le entregue SU regalo (no el de otro
+   niño) antes de marcharse.
+
+5. Papá Noel no puede entregar un regalo si no ha recibido primero una carta.
+
+
+MÉTODOS A IMPLEMENTAR EN SalaPapaNoel
+-------------------------------------
+
+1. entregoCartaEsperoRegalo(CartaPapaNoel carta):
+   - Llamado por los niños
+   - El niño entrega su carta y espera a recibir su regalo
+   - Debe bloquear al niño hasta que reciba su regalo
+
+2. esperoCarta():
+   - Llamado por Papá Noel
+   - Papá Noel espera hasta que un niño le entregue una carta
+   - Devuelve la carta del niño
+
+3. entregoRegalo(CartaPapaNoel carta):
+   - Llamado por Papá Noel
+   - Papá Noel entrega el regalo al niño
+   - Debe despertar al niño que está esperando su regalo
+
+
+PROTOCOLO DE INTERACCIÓN
+------------------------
+
+1. Niño llega a la sala
+2. Niño entrega carta a Papá Noel → SE BLOQUEA esperando regalo
+3. Papá Noel recibe carta (se desbloquea de esperoCarta)
+4. Papá Noel busca regalo (sleep aleatorio)
+5. Papá Noel entrega regalo → DESBLOQUEA al niño
+6. Niño recibe regalo y se va contento
+
+
+CLASES PROPORCIONADAS (NO MODIFICAR)
+------------------------------------
+
+- CartaPapaNoel: Record que contiene nombre del niño y regalo que desea
+- Generador: Genera nombres y regalos aleatorios
+- Niño: Hebra que representa a un niño
+- PapaNoel: Hebra que representa a Papá Noel
+- Principal: Clase principal que crea el sistema
+- Hebras: Utilidades para manejo de hebras y logging
+
+
+CLASE A COMPLETAR
+-----------------
+
+- SalaPapaNoel: Implementar la sincronización correcta usando wait/notify
+  o mecanismos de java.util.concurrent
+
+
+ESTRUCTURA DEL PROYECTO
+-----------------------
+
+El proyecto tiene dos versiones:
+
+1. VERSION SIN GUI (sinGUI/):
+   - Salida por consola usando Hebras.log()
+   - 15 niños por defecto
+   - Ideal para entender la sincronización sin distracciones visuales
+
+2. VERSION CON GUI (conGUI/):
+   - Interfaz gráfica con Swing
+   - Panel rojo para logs de Papá Noel
+   - Panel verde para logs de los niños
+   - Botón "Iniciar" para comenzar la simulación
+   - 10 niños por defecto
+
+Estructura de carpetas:
+   esqueletos/
+       sinGUI/    <- Esqueleto versión consola
+       conGUI/    <- Esqueleto versión gráfica
+   solucion/
+       sinGUI/    <- Solución versión consola
+       conGUI/    <- Solución versión gráfica
+
+
+NOTAS ADICIONALES
+-----------------
+
+- Versión sinGUI: Utilizar el método log() de la clase Hebras para mostrar mensajes
+- Versión conGUI: Utilizar panel.escribeNino() y panel.escribePapaNoel()
+- Los mensajes de log ya están incluidos en el esqueleto
+- Se debe garantizar que no hay condiciones de carrera ni deadlocks
+- Cada niño debe recibir exactamente SU regalo (el que pidió en su carta)
+
+
+================================================================================
+                              ¡FELIZ NAVIDAD! 🎄🎅
+================================================================================

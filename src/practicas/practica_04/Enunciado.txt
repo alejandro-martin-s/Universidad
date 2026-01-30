@@ -1,0 +1,117 @@
+================================================================================
+          PRÁCTICA 4: SIMULACIÓN DE MONTAÑA RUSA CON GUI
+================================================================================
+Asignatura: Diseño de Sistemas Distribuidos y Concurrentes
+
+--------------------------------------------------------------------------------
+1. OBJETIVO GENERAL
+--------------------------------------------------------------------------------
+Resolver el ejercicio 8 (Montaña Rusa) de la relación de problemas de 
+Concurrencia utilizando el esqueleto proporcionado y añadirle una interfaz 
+gráfica que visualice el cambio de estado de los pasajeros de forma dinámica 
+y clara.
+
+--------------------------------------------------------------------------------
+2. CICLO DE VIDA DEL PASAJERO
+--------------------------------------------------------------------------------
+La interfaz gráfica debe reflejar los siguientes estados secuenciales por los 
+que pasa cada pasajero:
+
+    1. Paseo por el parque de atracciones.
+    2. Espera en la cola para subirse a la montaña rusa.
+    3. Viaje en el coche (subida a la atracción).
+    4. Bajada del coche y vuelta al parque.
+
+--------------------------------------------------------------------------------
+3. REQUISITOS DE LA INTERFAZ (CLASE PANEL)
+--------------------------------------------------------------------------------
+* ESTRUCTURA VISUAL: 
+  El panel principal de la GUI debe contener tres subpaneles organizados 
+  verticalmente (Layout GridLayout(3,1)) y con bordes titulados:
+  
+    1. Panel Parque: Muestra los pasajeros que aún no están en la cola.
+    2. Panel Cola:   Muestra los pasajeros esperando para subir.
+    3. Panel Coche:  Muestra los pasajeros que están actualmente viajando.
+
+* REPRESENTACIÓN: 
+  Cada pasajero se representa como un componente gráfico individual (JLabel) 
+  que muestra su ID.
+
+* GESTIÓN DE DATOS: 
+  Se debe mantener un mapa (Map<Integer, JLabel>) para asociar cada ID de 
+  pasajero con su etiqueta, y otro mapa para controlar en qué panel (Parque, 
+  Cola o Coche) se encuentra cada uno.
+
+--------------------------------------------------------------------------------
+4. MÉTODOS DE ACTUALIZACIÓN Y MOVIMIENTO
+--------------------------------------------------------------------------------
+La clase Panel debe ofrecer métodos públicos para mover los componentes 
+visuales entre las áreas:
+
+    * entraParque(int id): El pasajero aparece en el panel del Parque.
+    * pasaACola(int id):   Mueve el JLabel del pasajero del Parque a la Cola.
+    * entraCoche(int id):  Mueve el JLabel de la Cola al interior del Coche.
+    * saleCoche(int id):   Mueve el JLabel del Coche de vuelta al Parque.
+
+* REFRESCO: 
+  Tras cada movimiento, se debe invocar revalidate() y repaint() para 
+  actualizar la visualización.
+
+--------------------------------------------------------------------------------
+5. INTEGRACIÓN CON LA LÓGICA CONCURRENTE
+--------------------------------------------------------------------------------
+* MODIFICACIÓN DE CLASES: 
+  La clase 'Coche' (y las hebras de pasajeros si fuera necesario) debe invocar 
+  los métodos del panel en los momentos clave de la simulación:
+  
+    - Antes de intentar subir: invocar pasaACola(id).
+    - Al lograr subir:         invocar entraCoche(id).
+    - Al terminar el viaje:    invocar saleCoche(id).
+
+* SEGURIDAD EN HILOS (Thread Safety): 
+  Dado que las hebras de la simulación (Coche/Pasajeros) interactúan con la 
+  interfaz gráfica, es OBLIGATORIO encapsular las llamadas que modifican la 
+  GUI dentro de 'SwingUtilities.invokeLater'.
+
+* INDICADOR VISUAL DE ESTADO DEL COCHE: 
+  Implementar un método 'setColorCoche(Color c)' en el panel para cambiar el 
+  fondo del subpanel del coche:
+  
+    - Color Verde:      Mientras el coche está viajando.
+    - Color Gris claro: Cuando el coche está vacío o esperando pasajeros.
+
+--------------------------------------------------------------------------------
+6. EXTENSIONES (OPCIONALES)
+--------------------------------------------------------------------------------
+    * Animar suavemente los movimientos de los pasajeros (desplazamiento 
+      gradual entre paneles).
+    * Asignar colores distintos para cada pasajero o estado.
+    * Incluir contadores numéricos de pasajeros en cada área.
+
+================================================================================
+                           ESTRUCTURA DE ARCHIVOS
+================================================================================
+
+prMontanaRusaGUI/
+├── PanelEstado.java   - Panel GUI con 3 subpaneles (Parque, Cola, Coche)
+│                        Métodos: entraParque, pasaACola, entraCoche, saleCoche
+├── Coche.java         - Lógica del coche con sincronización wait/notify
+│                        Gestiona entrada, viaje y bajada de pasajeros
+│                        
+│                        LÓGICA DE BLOQUEO (wait/notify):
+│                        - El pasajero se BLOQUEA si el coche no está vacío
+│                          (esperando a poder subir).
+│                        - El coche se BLOQUEA hasta estar LLENO (capacidad C)
+│                          antes de iniciar el viaje.
+│                        - El pasajero se BLOQUEA hasta que termine el viaje
+│                          (esperando señal para bajar).
+│                        - El coche se BLOQUEA hasta estar VACÍO antes de 
+│                          permitir que suban nuevos pasajeros.
+│                        
+└── Principal.java     - Clase principal con main()
+                         Crea GUI, coche y hebras de pasajeros
+
+hebras/
+└── Hebras.java        - Utilidades: log(), thread(), sleep()
+
+================================================================================

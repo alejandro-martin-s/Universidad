@@ -1,0 +1,27 @@
+Estructura de la empresa:
+*Laura Gómez (Directora General, 90000 €)
+  *Carlos Ruiz (Jefe de IT, 60000 €)
+    *Marta López (Desarrolladora, 42000 €)
+    *Sergio Díaz (Administrador de Sistemas, 40000 €)
+  *Ana Pérez (Jefa de Ventas, 58000 €)
+    *Lucía Torres (Ejecutiva de cuentas, 39000 €)
+
+Número total de empleados: 6
+
+Empleados con salario > 50.000 €:
+Laura Gómez (Directora General, 90000 €)
+Carlos Ruiz (Jefe de IT, 60000 €)
+Ana Pérez (Jefa de Ventas, 58000 €)
+
+Nombres de los empleados:
+Laura Gómez
+Carlos Ruiz
+Marta López
+Sergio Díaz
+Ana Pérez
+Lucía Torres
+
+Nombres de los empleados con salario >50.000 €:
+Laura Gómez
+Carlos Ruiz
+Ana Pérez

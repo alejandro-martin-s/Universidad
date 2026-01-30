@@ -1,0 +1,71 @@
+Diseño de Sistemas Distribuidos y Concurrentes - ETSI Telecomunicación
+Práctica Ejecutores - Primer ejercicio: Agentes Concurrentes en una Cuadrícula
+
+En este ejercicio se debe implementar un sistema de agentes concurrentes que se mueven dentro de una cuadrícula bidimensional. Cada agente se ejecuta en un worker independiente y compite con otros para ocupar celdas libres.
+
+Por ejemplo, las cuadrículas pueden ser de 5x5. Cada agente puede moverse a una celda vecina adyacente (en horizontal, vertical o diagonal) siempre que no esté ocupada por otro agente.
+
+El objetivo es garantizar que:
+1. Si dos agentes quieren ocupar una misma celda, solo uno de ellos tenga éxito.
+2. No haya inconsistencias entre movimientos simultáneos (los saltos entre celdas se realicen de forma atómica).
+3. No se produzca bloqueo entre agentes que quieren intercambiar de celdas.
+
+En el CV puedes encontrar un esqueleto para resolver el proyecto.
+
+--- Parte 1: Representación de posiciones y celdas ---
+
+Clase Posicion:
+Implementa una clase inmutable que representa una posición (fila, columna) de la cuadrícula. Debe:
+- Tener getters fila() y columna().
+- Implementar equals y hashCode.
+- Debe implementar la interfaz Comparable<Posicion>. El orden natural (compareTo) debe permitir ordenar por fila y, en caso de igualdad, por columna.
+
+Clase Celda:
+Representa una celda individual.
+- Tiene el identificador del agente que la ocupa (0 si está vacía).
+- No incorpora sincronización propia; la sincronización la hará la cuadrícula.
+- Métodos: ocupante(), nuevoOcupante(int id).
+
+--- Parte 2: Cuadrícula concurrente ---
+
+Clase Cuadricula:
+Debe representar una matriz de Celda[][] y ofrecer:
+
+1. Posicionar agentes inicialmente
+   public boolean posicionInicialAgente(int agente, Posicion pos)
+   Coloca al agente en la posición indicada si está libre. Devuelve true si tuvo éxito.
+
+2. Mover agentes de una posición a otra
+   public boolean moverAgente(int agente, Posicion origen, Posicion destino)
+   Mueve al agente de origen a destino de forma atómica.
+   Debe verificar que el agente está en origen y que destino está libre.
+   IMPORTANTE: Para evitar interbloqueos (deadlocks) al adquirir los cerrojos de dos celdas, siempre se deben adquirir en un orden preestablecido (por ejemplo, usando el orden natural de Posicion).
+
+3. Lectura consistente de la cuadrícula
+   public int[][] foto()
+   Devuelve una instantánea de la cuadrícula (matriz de enteros con los ids de los agentes).
+   Debe ser consistente (thread-safe).
+
+4. Impresión de la cuadrícula
+   public void imprimir()
+   Imprime la cuadrícula en consola, usando colores para distinguir a los agentes.
+
+--- Parte 3: Los agentes (workers) ---
+
+Clase Agente:
+Cada agente tiene una posición actual y ejecuta un bucle infinito:
+1. Calcula una posición vecina aleatoria (incluyendo diagonales).
+2. Intenta moverse usando moverAgente.
+3. Si lo logra, actualiza su posición.
+4. Duerme 1000 ms antes del siguiente movimiento.
+
+--- Parte 4: Programa principal ---
+
+Clase Principal:
+Debe:
+1. Crear la cuadrícula.
+2. Generar posiciones iniciales diferentes para cada agente.
+3. Colocar los agentes usando posicionInicialAgente.
+4. Crear un ExecutorService con tantos hilos como agentes.
+5. Lanzar cada agente con executor.execute(new Agente(...)).
+6. Cada segundo, imprimir la cuadrícula desde un hilo principal.

@@ -1,0 +1,167 @@
+================================================================================
+          PRÁCTICA 5: SIMULACIÓN DE MOLÉCULAS DE AGUA CON GUI
+================================================================================
+Asignatura: Diseño de Sistemas Distribuidos y Concurrentes
+
+--------------------------------------------------------------------------------
+1. OBJETIVO GENERAL
+--------------------------------------------------------------------------------
+Simular la formación de moléculas de agua (H2O) mediante procesos concurrentes 
+que representan átomos de hidrógeno (H) y oxígeno (O). Los átomos deben 
+sincronizarse correctamente para formar moléculas, respetando la proporción 
+química: 2H + 1O = H2O.
+
+--------------------------------------------------------------------------------
+2. DESCRIPCIÓN DEL PROBLEMA
+--------------------------------------------------------------------------------
+Átomos de hidrógeno y oxígeno están "flotando" en el espacio intentando 
+agruparse para formar moléculas de agua. Para formar una molécula es necesario 
+que dos átomos de hidrógeno y uno de oxígeno se sincronicen correctamente.
+
+Cada átomo está simulado por un proceso (hilo):
+  - Átomos de Hidrógeno (H): llaman al método hListo() del gestor
+  - Átomos de Oxígeno (O):   llaman al método oListo() del gestor
+
+Reglas de sincronización:
+  - Un H debe esperar en hListo() hasta que otro H y un O estén listos
+  - Un O debe esperar en oListo() hasta que dos H estén listos
+  - El ÚLTIMO átomo en llegar (completando el trío) forma la molécula
+
+--------------------------------------------------------------------------------
+3. REQUISITOS DE LA INTERFAZ (CLASE PANELESTADO)
+--------------------------------------------------------------------------------
+* ESTRUCTURA VISUAL: 
+  El panel principal debe contener tres subpaneles organizados verticalmente 
+  (Layout GridLayout(3,1)) con bordes titulados:
+  
+    1. Panel Hidrógeno: Muestra los átomos H esperando formar molécula
+    2. Panel Oxígeno:   Muestra los átomos O esperando formar molécula  
+    3. Panel Agua:      Muestra las moléculas H2O ya formadas
+
+* REPRESENTACIÓN DE ÁTOMOS:
+  - Hidrógeno: Etiquetas color CYAN con texto "H" + id
+  - Oxígeno:   Etiquetas color ORANGE con texto "O" + id
+  - Molécula:  Panel con fondo AZUL conteniendo 2 etiquetas H y 1 etiqueta O
+
+* GESTIÓN DE DATOS:
+  Se debe mantener un Map<Atomo, JLabel> para asociar cada átomo con su 
+  etiqueta visual y controlar su posición en la GUI.
+
+--------------------------------------------------------------------------------
+4. MÉTODOS DE ACTUALIZACIÓN DE LA GUI
+--------------------------------------------------------------------------------
+La clase PanelEstado debe ofrecer métodos públicos para:
+
+    * esperaHidrogeno(Atomo a): Añade el átomo H al panel de espera
+    * esperaOxigeno(Atomo a):   Añade el átomo O al panel de espera
+    * formarMolecula(Atomo h1, Atomo h2, Atomo o): 
+        - Quita los 3 átomos de sus paneles de espera
+        - Crea un panel de molécula con las 3 etiquetas
+        - Añade la molécula al panel de agua
+
+* REFRESCO: 
+  Tras cada movimiento invocar revalidate() y repaint().
+
+--------------------------------------------------------------------------------
+5. CLASE GESTORAGUA - SINCRONIZACIÓN
+--------------------------------------------------------------------------------
+La clase GestorAgua gestiona la sincronización de los átomos usando wait/notify:
+
+VARIABLES DE ESTADO:
+    - int hidrogenosEsperando: Contador de H listos (0, 1 o 2)
+    - int oxigenosEsperando:   Contador de O listos (0 o 1)
+    - List<Atomo> atomosActuales: Lista temporal con los átomos del trío
+
+MÉTODOS SINCRONIZADOS:
+    * hListo(Atomo h): 
+        - El átomo H se añade al panel de espera
+        - Incrementa hidrogenosEsperando
+        - Si hay 2 H y 1 O: forma la molécula y notifica
+        - Si no: espera (wait)
+        
+    * oListo(Atomo o):
+        - El átomo O se añade al panel de espera
+        - Incrementa oxigenosEsperando
+        - Si hay 2 H y 1 O: forma la molécula y notifica
+        - Si no: espera (wait)
+
+LÓGICA DE FORMACIÓN:
+    El último átomo en llegar (completando 2H + 1O) es responsable de:
+        1. Invocar formarMolecula() en el panel
+        2. Reiniciar contadores a 0
+        3. Notificar (notifyAll) a los átomos bloqueados
+
+--------------------------------------------------------------------------------
+6. INTEGRACIÓN CON LA LÓGICA CONCURRENTE
+--------------------------------------------------------------------------------
+* SEGURIDAD EN HILOS (Thread Safety): 
+  Las llamadas que modifican la GUI deben encapsularse dentro de 
+  'SwingUtilities.invokeLater' para evitar problemas de concurrencia.
+
+* INTERFAZ FUNCIONAL:
+  Utilizar una interfaz funcional (Consumer<PanelEstado> o similar) para 
+  parametrizar la función crearGUI con la instancia del modelo.
+
+* BOTÓN DE REINICIO:
+  Implementar un botón "Reiniciar" que permita:
+    - Detener todos los hilos actuales
+    - Limpiar la GUI (vaciar paneles)
+    - Reiniciar la simulación con nuevos átomos
+
+--------------------------------------------------------------------------------
+7. EJEMPLO DE SALIDA POR CONSOLA
+--------------------------------------------------------------------------------
+Thread-15: Oxígeno 3 quiere formar una molécula de agua
+Thread-8:  Hidrógeno 6 quiere formar una molécula de agua
+Thread-6:  Hidrógeno 4 quiere formar una molécula de agua
+           ¡Molécula formada! H6 + H4 + O3 = H2O
+Thread-4:  Hidrógeno 2 quiere formar una molécula de agua
+Thread-11: Hidrógeno 9 quiere formar una molécula de agua
+Thread-16: Oxígeno 4 quiere formar una molécula de agua
+           ¡Molécula formada! H2 + H9 + O4 = H2O
+...
+
+--------------------------------------------------------------------------------
+8. EXTENSIONES (OPCIONALES)
+--------------------------------------------------------------------------------
+    * Animar la formación de moléculas con efectos visuales
+    * Mostrar contador de moléculas formadas
+    * Añadir velocidad configurable de aparición de átomos
+    * Implementar límite máximo de moléculas
+
+================================================================================
+                           ESTRUCTURA DE ARCHIVOS
+================================================================================
+
+prMoleculasAgua/          (VERSIÓN SIN GUI - Solo consola)
+├── Elemento.java      - Enum con valores HIDROGENO y OXIGENO
+├── Atomo.java         - Clase inmutable (id, Elemento)
+├── GestorAgua.java    - Lógica de sincronización wait/notify
+│                        Métodos: hListo(Atomo), oListo(Atomo)
+└── Principal.java     - Clase main() que ejecuta la simulación
+
+prMoleculasAguaGUI/       (VERSIÓN CON GUI - Interfaz gráfica)
+├── Elemento.java      - Enum con valores HIDROGENO y OXIGENO
+├── Atomo.java         - Clase inmutable (id, Elemento)
+├── GestorAgua.java    - Lógica de sincronización wait/notify
+│                        Métodos: hListo(Atomo), oListo(Atomo)
+│                        
+│                        LÓGICA DE BLOQUEO (wait/notify):
+│                        - Los átomos se encolan por orden de llegada (FIFO)
+│                        - H espera mientras siga en la cola (no seleccionado)
+│                        - O espera mientras siga en la cola (no seleccionado)
+│                        - El último en llegar (completando 2H+1O) forma la molécula
+│                        - notifyAll() para despertar a los bloqueados
+│                        
+├── PanelEstado.java   - Panel GUI con 3 subpaneles (H, O, Agua)
+│                        Métodos: esperaHidrogeno, esperaOxigeno, 
+│                                 formarMolecula
+│                        
+└── Principal.java     - Clase principal con main()
+                         Crea GUI, gestor y hebras de átomos
+                         Incluye botón de reinicio
+
+hebras/
+└── Hebras.java        - Utilidades: log(), thread(), sleep()
+
+================================================================================

@@ -1,0 +1,93 @@
+===============================================================================
+DISEÑO DE SISTEMAS DISTRIBUIDOS Y CONCURRENTES
+ETSI-TELECOMUNICACIÓN
+COLECCIONES E INTERFACES FUNCIONALES
+PROYECTO prBiblioteca
+===============================================================================
+
+***** DESCRIPCIÓN *****
+Se desea desarrollar un pequeño sistema para gestionar la información de una biblioteca
+técnica.
+La biblioteca contiene Publicaciones, cada una con los siguientes atributos:
+- Título (String)
+- Autores (String)
+- Año de publicación (int)
+
+Se pide implementar una clase llamada Biblioteca<T extends Publicacion>, que
+gestione una colección de objetos de tipo Publicacion.
+
+===============================================================================
+CONTENIDO DEL PROYECTO: CLASES E INTERFAZ
+===============================================================================
+
+1. Interfaz Publicacion (ya implementada)
+Proporciona las funciones para identificar cada publicación: titulo, autores y año.
+- Métodos get titulo(), año(), autores()
+
+-------------------------------------------------------------------------------
+
+2. Clase inmutable Libro que implementa Publicación
+Elementos:
+- Atributos privados finales: String titulo, int año, Set<String> autores.
+- Constructor con parámetros para inicializar los atributos.
+- Métodos get titulo(), año(), autores()
+- Método toString() para mostrar la información del libro de forma legible.
+- Redefiniciones apropiadas de los métodos equals y hashCode.
+- Define la clase como Comparable, implementando compareTo de forma que se
+  comparen primero los títulos y, a igualdad de títulos, se comparen los años.
+
+-------------------------------------------------------------------------------
+
+4. Clase Biblioteca<T extends Publicacion>
+Contiene una colección de publicaciones utitilizando un Map<T,Integer> para almacenar
+el número de ejemplares de cada publicación. Así, si el par p->n está en el mapa entonces
+en la biblioteca hay n ejemplares de la publicación p.
+Nota: T extends Publicacion indica que la Biblioteca solo puede instanciarse con clases
+que implementen la interfaz Publicación.
+
+***** MÉTODOS DE LA CLASE Biblioteca *****
+1. addEjemplar(Publicacion p)
+   - Añade un ejemplar de la publicación p a la colección.
+
+2. addEjemplares(Publicacion p,int n)
+   - Añade n ejemplares de la publicación p a la colección.
+
+3. removeEjemplar(Publicacion p)
+   - Elimina un ejemplar de la publicación p de la colección. Si no hay ejemplares de
+     la publicación, no hace nada.
+
+4. removeEjemplares(Publicacion p,int n)
+   - Elimina n un ejemplares de la publicación p de la colección.
+
+5. mostrarBiblioteca()
+   - Imprime en pantalla todos las publicaciones que hay en la biblioteca (con el
+     número de ejemplares).
+
+6. List<String> listaTitulos()
+   - Devuelve una lista con los títulos de todas las publicaciones que hay en la
+     biblioteca.
+
+7. int numEjemplares()
+   - Devuelve el número total de ejemplares que hay en la biblioteca.
+
+8. int numEjemplares(String titulo)
+   - Devuelve el número de ejemplares de los libros con el título del parámetro.
+
+9. Set<String> autores()
+   - Devuelve un conjunto con los autores de los libros de la biblioteca.
+
+10. List<String> filtra(Predicate<T> predicate)
+    - Devuelve la lista de títulos de los libros que satisfacen el predicado.
+
+11. List<T> ordena()
+    - Devuelve la lista de publicaciones ordenada siguiendo el orden natural definido
+      en T.
+
+Nota: los métodos 6-11 se deberían implementar utilizando streams e interfaces
+funcionales predefinidas.
+
+===============================================================================
+RECURSOS
+===============================================================================
+En el campus virtual puedes encontrar una base de datos con libros, y una función main
+para probar el proyecto implementado.

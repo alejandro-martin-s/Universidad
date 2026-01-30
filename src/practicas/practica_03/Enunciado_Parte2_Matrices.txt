@@ -1,0 +1,23 @@
+Diseño de Sistemas Distribuidos y Concurrentes - ETSI Telecomunicación
+Práctica Ejecutores - Segundo ejercicio
+
+En esta práctica trabajarás con un fichero de texto que contiene una matriz muy grande de números enteros, donde cada línea del archivo representa una fila de la matriz. El objetivo del ejercicio es calcular el número máximo almacenado en la matriz.
+
+Dado que la matriz puede ocupar varios gigabytes, no es posible cargarla completa en memoria. En su lugar, deberás procesarla en streaming, leyendo y analizando partes pequeñas del fichero.
+
+--- Objetivo ---
+
+Implementar un programa en Java que:
+1. Lea el fichero de la matriz por bloques de N líneas.
+2. Asigne cada bloque a una tarea (Callable) que calcule el máximo local del bloque.
+3. Envíe estas tareas a un ExecutorService con un número fijo de hilos.
+4. Espere a los resultados y calcule el máximo global de la matriz.
+5. Mida el tiempo total de procesamiento.
+
+--- Puntos clave del ejercicio ---
+
+- No se debe cargar toda la matriz en memoria.
+- Debes usar ExecutorService, Callable, Future.
+- Debes demostrar el impacto de la concurrencia sobre tiempos de ejecución.
+- El código debe manejar correctamente el final del fichero, incluso si la última tanda de líneas no llena el bloque completo (N líneas).
+- En el CV puedes encontrar el esqueleto del código para realizar el ejercicio.
